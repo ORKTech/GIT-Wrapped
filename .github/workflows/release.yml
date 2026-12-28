@@ -17,10 +17,13 @@ jobs:
         include:
           - platform: windows-latest
             args: ""
+            portable: true
           - platform: macos-latest
             args: "--target aarch64-apple-darwin"
+            portable: false
           - platform: ubuntu-22.04
             args: ""
+            portable: false
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -45,9 +48,40 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "Git Wrapped v__VERSION__"
-          releaseBody: "Cross-platform release of Git Wrapped. Note: macOS builds require local Gatekeeper approval unless signed/notarized with Apple Developer secrets."
-          releaseDraft: true
+          releaseBody: |
+            ## Git Wrapped v__VERSION__ — Your year in code.
+
+            Open-source, local-first developer analytics desktop app built with Rust, Tauri 2, React & TypeScript.
+
+            ### Downloads
+
+            | Platform | Files | Notes |
+            | --- | --- | --- |
+            | **Windows (x64)** | `*_x64-setup.exe` (NSIS), `*_x64_en-US.msi` (MSI), `Git-Wrapped-portable-windows-x86_64.exe` (Portable) | Requires WebView2 (preinstalled on Windows 11 & updated Windows 10). |
+            | **macOS (Apple Silicon)** | `*_aarch64.dmg` | Unsigned build: right-click → Open on first launch to approve Gatekeeper. |
+            | **Linux (x64)** | `*.AppImage`, `*.deb` | Debian/Ubuntu runtime deps: `libwebkit2gtk-4.1-0 libgtk-3-0`. |
+            | **CLI (all platforms)** | `git-wrapped-windows-x86_64.exe`, `git-wrapped-macos-aarch64`, `git-wrapped-linux-x86_64` | Standalone CLI built on the same Rust core engine. |
+
+            ### Highlights
+            - Local-first read-only Git analysis (`git2`) — repositories are never modified and no hooks run.
+            - Unified local + online GitHub API repository & profile analysis (zero cloning, SHA deduplication).
+            - Interactive Wrapped story, Master Summary Posters, Repository Portfolio, Yearbook PDF & Social Story sequence.
+            - 30 data-driven desktop wallpapers across 10 collections (1080p, 2K, 4K, Ultrawide).
+            - One-click **Download Full Wrapped (ZIP)** and **Download All Images (ZIP)**.
+          releaseDraft: false
+          prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Upload Windows portable executable to Release
+        if: matrix.portable == true
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            target/release/git-wrapped-desktop.exe
+        continue-on-error: true
 
   build-cli:
     strategy:
@@ -69,7 +103,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --package git-wrapped-cli
+      - name: Copy CLI binary with platform name
+        shell: bash
+        run: cp "${{ matrix.bin }}" "${{ matrix.artifact }}"
+      - name: Attach CLI binary to GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: ${{ matrix.artifact }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.bin }}
+          path: ${{ matrix.artifact }}
