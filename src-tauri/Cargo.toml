@@ -1,0 +1,31 @@
+[package]
+name = "git-wrapped-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Git Wrapped — Your year in code"
+
+[lib]
+name = "git_wrapped_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+rusqlite.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+shared-models.workspace = true
+repository-discovery.workspace = true
+git-engine.workspace = true
+analytics-engine.workspace = true
+report-engine.workspace = true
+export-engine.workspace = true

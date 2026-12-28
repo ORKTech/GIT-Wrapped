@@ -1,0 +1,10 @@
+[package]
+name = "analytics-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+shared-models.workspace = true
+chrono.workspace = true
+serde.workspace = true

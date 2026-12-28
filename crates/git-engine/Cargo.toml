@@ -1,0 +1,18 @@
+[package]
+name = "git-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+shared-models.workspace = true
+repository-discovery.workspace = true
+git2.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq = { version = "2.10", features = ["json"] }
+
+[dev-dependencies]
+tempfile.workspace = true

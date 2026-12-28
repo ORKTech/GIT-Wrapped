@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface: #fafaf8;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f1f0ec;
+  --ink: #141413;
+  --ink-muted: #52524e;
+  --ink-faint: #78716c;
+  --line: rgba(20, 20, 19, 0.10);
+  color-scheme: light;
+}
+
+html.dark {
+  --surface: #0d1117;
+  --surface-elevated: #161b22;
+  --surface-subtle: #1c222b;
+  --ink: #f0f6fc;
+  --ink-muted: #9ca3af;
+  --ink-faint: #6e7681;
+  --line: rgba(240, 246, 252, 0.10);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, #3fb950 0%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass-panel {
+  background: color-mix(in srgb, var(--surface-elevated) 84%, transparent);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Slide gradient themes for Wrapped Story */
+.slide-bg-aurora {
+  background: radial-gradient(circle at 80% 15%, rgba(139, 92, 246, 0.42), transparent 45%),
+    radial-gradient(circle at 18% 85%, rgba(236, 72, 153, 0.36), transparent 45%),
+    linear-gradient(145deg, #0b0718 0%, #140c29 55%, #0c0d18 100%);
+}
+.slide-bg-ember {
+  background: radial-gradient(circle at 75% 20%, rgba(249, 115, 22, 0.42), transparent 45%),
+    radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.32), transparent 48%),
+    linear-gradient(145deg, #16090e 0%, #241016 55%, #0e0914 100%);
+}
+.slide-bg-violet {
+  background: radial-gradient(circle at 20% 20%, rgba(167, 139, 250, 0.42), transparent 46%),
+    radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.34), transparent 48%),
+    linear-gradient(145deg, #0b091c 0%, #1b1240 55%, #0a0918 100%);
+}
+.slide-bg-ocean {
+  background: radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.38), transparent 46%),
+    radial-gradient(circle at 15% 80%, rgba(59, 130, 246, 0.34), transparent 48%),
+    linear-gradient(145deg, #06131c 0%, #0d2236 55%, #07101f 100%);
+}
+.slide-bg-sunset {
+  background: radial-gradient(circle at 80% 25%, rgba(251, 146, 60, 0.42), transparent 46%),
+    radial-gradient(circle at 20% 75%, rgba(244, 63, 94, 0.36), transparent 48%),
+    linear-gradient(145deg, #1a0b12 0%, #2c131d 55%, #120918 100%);
+}
+.slide-bg-mint {
+  background: radial-gradient(circle at 25% 20%, rgba(16, 185, 129, 0.38), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.3), transparent 48%),
+    linear-gradient(145deg, #051614 0%, #0b2926 55%, #061218 100%);
+}
+.slide-bg-gold {
+  background: radial-gradient(circle at 75% 20%, rgba(245, 158, 11, 0.4), transparent 46%),
+    radial-gradient(circle at 20% 85%, rgba(249, 115, 22, 0.3), transparent 48%),
+    linear-gradient(145deg, #171005 0%, #291b09 55%, #110c0a 100%);
+}
+.slide-bg-midnight {
+  background: radial-gradient(circle at 20% 25%, rgba(79, 70, 229, 0.42), transparent 48%),
+    radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.32), transparent 48%),
+    linear-gradient(145deg, #060612 0%, #10122c 55%, #09081a 100%);
+}
+.slide-bg-prism {
+  background: radial-gradient(circle at 80% 18%, rgba(236, 72, 153, 0.38), transparent 44%),
+    radial-gradient(circle at 20% 78%, rgba(6, 182, 212, 0.32), transparent 46%),
+    linear-gradient(145deg, #0d081c 0%, #1f1135 55%, #0a1724 100%);
+}
+.slide-bg-cobalt {
+  background: radial-gradient(circle at 25% 20%, rgba(59, 130, 246, 0.4), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.32), transparent 48%),
+    linear-gradient(145deg, #070e1d 0%, #112142 55%, #0b0e1e 100%);
+}
+.slide-bg-slate {
+  background: radial-gradient(circle at 80% 20%, rgba(148, 163, 184, 0.25), transparent 46%),
+    radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.25), transparent 48%),
+    linear-gradient(145deg, #0b0d14 0%, #161b29 55%, #0c0e17 100%);
+}
+.slide-bg-royal {
+  background: radial-gradient(circle at 75% 20%, rgba(168, 85, 247, 0.42), transparent 46%),
+    radial-gradient(circle at 20% 80%, rgba(234, 179, 8, 0.28), transparent 46%),
+    linear-gradient(145deg, #10081c 0%, #24103a 55%, #16100b 100%);
+}
+.slide-bg-teal {
+  background: radial-gradient(circle at 25% 20%, rgba(20, 184, 166, 0.38), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.32), transparent 48%),
+    linear-gradient(145deg, #051517 0%, #0d2b30 55%, #091324 100%);
+}
