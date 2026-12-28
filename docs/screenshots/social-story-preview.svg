@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <rect width="1200" height="560" fill="#0d1117"/>
+  <text x="60" y="54" fill="#3fb950" font-family="Consolas, monospace" font-size="15" font-weight="700" letter-spacing="2">EXPORT STUDIO  ·  SOCIAL STORY SEQUENCE (10–12 SLIDES)  ·  ILLUSTRATIVE PREVIEW</text>
+
+  <!-- Card 1 -->
+  <rect x="60" y="84" width="330" height="420" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <text x="90" y="130" fill="#3fb950" font-family="Consolas, monospace" font-size="12" font-weight="700">SLIDE 01 · TOTAL COMMITS</text>
+  <text x="90" y="278" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="76" font-weight="900">1,248</text>
+  <text x="90" y="324" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="24" font-weight="700">commits recorded</text>
+  <text x="90" y="366" fill="#8b949e" font-family="Segoe UI, sans-serif" font-size="15">One year of building.</text>
+  <text x="90" y="472" fill="#6e7681" font-family="Consolas, monospace" font-size="12">GIT WRAPPED</text>
+
+  <!-- Card 2 -->
+  <rect x="435" y="84" width="330" height="420" rx="18" fill="#faf8f4" stroke="#d6d3d1" stroke-width="2"/>
+  <text x="465" y="130" fill="#b45309" font-family="Consolas, monospace" font-size="12" font-weight="700">SLIDE 05 · PEAK MONTH</text>
+  <text x="465" y="238" fill="#141413" font-family="Georgia, serif" font-size="50" font-weight="700">October</text>
+  <text x="465" y="280" fill="#57534e" font-family="Segoe UI, sans-serif" font-size="15">186 commits · 14.9% of year</text>
+  <rect x="465" y="388" width="22" height="42" fill="#d6d3d1"/>
+  <rect x="498" y="362" width="22" height="68" fill="#d6d3d1"/>
+  <rect x="531" y="336" width="22" height="94" fill="#b45309"/>
+  <rect x="564" y="370" width="22" height="60" fill="#d6d3d1"/>
+  <rect x="597" y="354" width="22" height="76" fill="#d6d3d1"/>
+  <rect x="630" y="380" width="22" height="50" fill="#d6d3d1"/>
+  <text x="465" y="472" fill="#78716c" font-family="Consolas, monospace" font-size="12">EDITORIAL THEME</text>
+
+  <!-- Card 3 -->
+  <rect x="810" y="84" width="330" height="420" rx="18" fill="#060c08" stroke="#22c55e" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="842" cy="114" r="5" fill="#ef4444"/><circle cx="860" cy="114" r="5" fill="#f59e0b"/><circle cx="878" cy="114" r="5" fill="#22c55e"/>
+  <text x="840" y="176" fill="#22c55e" font-family="Consolas, monospace" font-size="13">$ git-wrapped --summary</text>
+  <text x="840" y="220" fill="#dcfce7" font-family="Consolas, monospace" font-size="15">&gt; streak    : 27 days</text>
+  <text x="840" y="252" fill="#dcfce7" font-family="Consolas, monospace" font-size="15">&gt; language  : Rust (46%)</text>
+  <text x="840" y="284" fill="#dcfce7" font-family="Consolas, monospace" font-size="15">&gt; top_repo  : core-api</text>
+  <text x="840" y="316" fill="#dcfce7" font-family="Consolas, monospace" font-size="15">&gt; active    : 214 days</text>
+  <text x="840" y="472" fill="#16a34a" font-family="Consolas, monospace" font-size="12">TERMINAL THEME</text>
+</svg>

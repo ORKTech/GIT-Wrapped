@@ -10,7 +10,18 @@ No account required. No cloud uploads of your source code. Zero telemetry.
 
 ![Git Wrapped Layout Preview (illustrative sample numbers)](docs/screenshots/overview-preview.svg)
 
-> _Note: Replace the layout preview above with your own exported poster or screenshot after running Git Wrapped on your repositories._
+## Previews
+
+> _All previews below use illustrative sample numbers to showcase the real export layout systems. Replace them with your own exported assets anytime._
+
+### Master Summary Poster
+![Master Summary Poster Preview](docs/screenshots/master-summary-preview.svg)
+
+### Data-Driven Desktop Wallpaper (`Developer Dashboard` — 10 Collections / 30 Designs)
+![Desktop Wallpaper Preview](docs/screenshots/wallpaper-atlas-preview.svg)
+
+### Social Story Sequence & Themes
+![Social Story Themes Preview](docs/screenshots/social-story-preview.svg)
 
 ---
 

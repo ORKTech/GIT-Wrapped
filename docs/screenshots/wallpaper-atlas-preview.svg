@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0c0e"/>
+      <stop offset="100%" stop-color="#060708"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+
+  <text x="112" y="108" fill="#3fb950" font-family="Consolas, monospace" font-size="17" font-weight="700" letter-spacing="2">GIT WRAPPED  ·  DEVELOPER DASHBOARD WALLPAPER (4K / 1440P / 1080P / ULTRAWIDE)</text>
+  <text x="112" y="168" fill="#8b949e" font-family="Consolas, monospace" font-size="14" font-weight="700">TOTAL COMMITS</text>
+  <text x="112" y="220" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="48" font-weight="900">1,248</text>
+  <text x="392" y="168" fill="#8b949e" font-family="Consolas, monospace" font-size="14" font-weight="700">ACTIVE DAYS</text>
+  <text x="392" y="220" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="48" font-weight="900">214 / 365</text>
+  <text x="692" y="168" fill="#8b949e" font-family="Consolas, monospace" font-size="14" font-weight="700">LONGEST STREAK</text>
+  <text x="692" y="220" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="48" font-weight="900">27 days</text>
+  <text x="952" y="168" fill="#8b949e" font-family="Consolas, monospace" font-size="14" font-weight="700">PEAK MONTH</text>
+  <text x="952" y="220" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="48" font-weight="900">October</text>
+
+  <!-- Representative Heatmap Matrix -->
+  <rect x="112" y="268" width="1056" height="164" rx="14" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.08)"/>
+  <g transform="translate(148, 298)">
+    <text x="0" y="-8" fill="#8b949e" font-family="Consolas, monospace" font-size="12">JAN</text>
+    <text x="240" y="-8" fill="#8b949e" font-family="Consolas, monospace" font-size="12">APR</text>
+    <text x="485" y="-8" fill="#8b949e" font-family="Consolas, monospace" font-size="12">JUL</text>
+    <text x="730" y="-8" fill="#8b949e" font-family="Consolas, monospace" font-size="12">OCT</text>
+    <text x="945" y="-8" fill="#8b949e" font-family="Consolas, monospace" font-size="12">DEC</text>
+    <rect x="0" y="6" width="984" height="102" rx="8" fill="none" stroke="rgba(63,185,80,0.22)" stroke-dasharray="4 4"/>
+    <text x="492" y="62" text-anchor="middle" fill="#3fb950" font-family="Consolas, monospace" font-size="16" font-weight="700">53-WEEK LIVE CONTRIBUTION HEATMAP GENERATED FROM YOUR GIT DATA</text>
+  </g>
+
+  <!-- Two-column footer data -->
+  <text x="112" y="492" fill="#8b949e" font-family="Consolas, monospace" font-size="14" font-weight="700">TOP REPOSITORIES</text>
+  <text x="112" y="528" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">1. core-api</text>
+  <text x="612" y="528" text-anchor="end" fill="#8b949e" font-family="Consolas, monospace" font-size="16">412 (33%)</text>
+  <rect x="112" y="540" width="500" height="6" rx="3" fill="rgba(255,255,255,0.1)"/><rect x="112" y="540" width="166" height="6" rx="3" fill="#3fb950"/>
+
+  <text x="112" y="582" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">2. web-studio</text>
+  <text x="612" y="582" text-anchor="end" fill="#8b949e" font-family="Consolas, monospace" font-size="16">298 (24%)</text>
+  <rect x="112" y="594" width="500" height="6" rx="3" fill="rgba(255,255,255,0.1)"/><rect x="112" y="594" width="120" height="6" rx="3" fill="#3fb950"/>
+
+  <text x="668" y="492" fill="#8b949e" font-family="Consolas, monospace" font-size="14" font-weight="700">TOP LANGUAGES</text>
+  <text x="668" y="528" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">Rust</text>
+  <text x="1168" y="528" text-anchor="end" fill="#8b949e" font-family="Consolas, monospace" font-size="16">46.2%</text>
+  <rect x="668" y="540" width="500" height="6" rx="3" fill="rgba(255,255,255,0.1)"/><rect x="668" y="540" width="231" height="6" rx="3" fill="#f97316"/>
+
+  <text x="668" y="582" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">TypeScript</text>
+  <text x="1168" y="582" text-anchor="end" fill="#8b949e" font-family="Consolas, monospace" font-size="16">32.8%</text>
+  <rect x="668" y="594" width="500" height="6" rx="3" fill="rgba(255,255,255,0.1)"/><rect x="668" y="594" width="164" height="6" rx="3" fill="#3178c6"/>
+
+  <text x="112" y="660" fill="#8b949e" font-family="Consolas, monospace" font-size="14">30 Unique Wallpaper Designs · 10 Collections · Icon-Safe Margins · Light &amp; Dark</text>
+  <text x="1168" y="660" text-anchor="end" fill="#8b949e" font-family="Consolas, monospace" font-size="14">Git Wrapped</text>
+</svg>
