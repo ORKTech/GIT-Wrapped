@@ -97,7 +97,11 @@ pub fn to_summary(report: &WrappedReport) -> ReportSummary {
         total_repositories: report.analytics.general.total_repositories,
         active_days: report.analytics.general.active_days,
         longest_streak: report.analytics.activity.longest_streak.length,
-        top_language: report.analytics.languages.first().map(|l| l.language.clone()),
+        top_language: report
+            .analytics
+            .languages
+            .first()
+            .map(|l| l.language.clone()),
         unlocked_achievements: report.achievements.iter().filter(|a| a.unlocked).count(),
         developer_persona: report.developer_persona.clone(),
         repo_names: report.repo_names.clone(),
@@ -115,7 +119,9 @@ fn build_comparison(cur: &AnalyticsResult, prev: &AnalyticsResult) -> YearCompar
     let active_days_delta = cur.general.active_days as i64 - prev.general.active_days as i64;
     let summary = match commits_delta_percent {
         Some(p) if p > 5.0 => format!("Up {:.1}% in commits compared to {}.", p, prev.year),
-        Some(p) if p < -5.0 => format!("Down {:.1}% in commits compared to {}.", p.abs(), prev.year),
+        Some(p) if p < -5.0 => {
+            format!("Down {:.1}% in commits compared to {}.", p.abs(), prev.year)
+        }
         Some(_) => format!("Steady pace, closely matching {}.", prev.year),
         None => format!("First recorded commits compared to {}.", prev.year),
     };
@@ -171,7 +177,8 @@ fn derive_persona(analytics: &AnalyticsResult) -> (String, String, Vec<String>) 
     if g.total_commits < 5 {
         return (
             "Quiet Horizon".to_string(),
-            "Not enough commit history in this window to assign a strong developer personality.".to_string(),
+            "Not enough commit history in this window to assign a strong developer personality."
+                .to_string(),
             vec![format!(
                 "Only {} commit(s) recorded in {} (5+ recommended for personality detection).",
                 g.total_commits, analytics.year
@@ -183,8 +190,14 @@ fn derive_persona(analytics: &AnalyticsResult) -> (String, String, Vec<String>) 
             "The Streak Master".to_string(),
             "Your consistency stands out — you kept returning to code day after day.".to_string(),
             vec![
-                format!("Longest consecutive active-day streak: {} days.", a.longest_streak.length),
-                format!("{} total active days across {} months.", g.active_days, g.active_months),
+                format!(
+                    "Longest consecutive active-day streak: {} days.",
+                    a.longest_streak.length
+                ),
+                format!(
+                    "{} total active days across {} months.",
+                    g.active_days, g.active_months
+                ),
             ],
         );
     }
@@ -193,8 +206,12 @@ fn derive_persona(analytics: &AnalyticsResult) -> (String, String, Vec<String>) 
             "The Night Owl".to_string(),
             "A notable share of your commits were authored between 22:00 and 04:59.".to_string(),
             vec![
-                format!("{:.1}% of commits ({} total) landed between 22:00–04:59.", a.late_night_percentage, a.night_commits),
-                "Measured strictly from commit author timestamps in your configured timezone.".to_string(),
+                format!(
+                    "{:.1}% of commits ({} total) landed between 22:00–04:59.",
+                    a.late_night_percentage, a.night_commits
+                ),
+                "Measured strictly from commit author timestamps in your configured timezone."
+                    .to_string(),
             ],
         );
     }
@@ -203,8 +220,17 @@ fn derive_persona(analytics: &AnalyticsResult) -> (String, String, Vec<String>) 
             "The Weekend Warrior".to_string(),
             "A large share of your Git activity happened on Saturdays and Sundays.".to_string(),
             vec![
-                format!("{:.1}% of commits ({} total) occurred on weekends.", a.weekend_percentage, a.weekend_commits),
-                format!("Most active weekday overall: {}.", a.most_active_weekday.as_ref().map(|w| w.label.as_str()).unwrap_or("—")),
+                format!(
+                    "{:.1}% of commits ({} total) occurred on weekends.",
+                    a.weekend_percentage, a.weekend_commits
+                ),
+                format!(
+                    "Most active weekday overall: {}.",
+                    a.most_active_weekday
+                        .as_ref()
+                        .map(|w| w.label.as_str())
+                        .unwrap_or("—")
+                ),
             ],
         );
     }
@@ -213,7 +239,10 @@ fn derive_persona(analytics: &AnalyticsResult) -> (String, String, Vec<String>) 
             "The Polyglot".to_string(),
             "You moved comfortably across a broad mix of programming languages.".to_string(),
             vec![
-                format!("{} distinct languages detected across modified files.", analytics.languages.len()),
+                format!(
+                    "{} distinct languages detected across modified files.",
+                    analytics.languages.len()
+                ),
                 format!(
                     "Top languages: {}.",
                     analytics
@@ -230,28 +259,50 @@ fn derive_persona(analytics: &AnalyticsResult) -> (String, String, Vec<String>) 
     if g.total_deletions > g.total_additions && g.total_deletions >= 100 {
         return (
             "The Refactoring Enthusiast".to_string(),
-            "You deleted more lines than you added, trimming and simplifying codebases.".to_string(),
+            "You deleted more lines than you added, trimming and simplifying codebases."
+                .to_string(),
             vec![
-                format!("Deleted {} lines vs {} lines added.", g.total_deletions, g.total_additions),
+                format!(
+                    "Deleted {} lines vs {} lines added.",
+                    g.total_deletions, g.total_additions
+                ),
                 format!("Net line change: {} lines.", g.net_line_changes),
             ],
         );
     }
-    if analytics.repositories.iter().filter(|r| r.commits > 0).count() >= 5 {
+    if analytics
+        .repositories
+        .iter()
+        .filter(|r| r.commits > 0)
+        .count()
+        >= 5
+    {
         return (
             "The Project Explorer".to_string(),
             "You spread your energy across many repositories throughout the year.".to_string(),
-            vec![
-                format!("Active in {} repositories during {}.", analytics.repositories.iter().filter(|r| r.commits > 0).count(), analytics.year),
-            ],
+            vec![format!(
+                "Active in {} repositories during {}.",
+                analytics
+                    .repositories
+                    .iter()
+                    .filter(|r| r.commits > 0)
+                    .count(),
+                analytics.year
+            )],
         );
     }
     (
         "The Consistent Builder".to_string(),
         "Measured commits, steady rhythm, and real progress across the year.".to_string(),
         vec![
-            format!("{} commits across {} active day(s).", g.total_commits, g.active_days),
-            format!("Average cadence: {:.1} commits per active day.", g.average_commits_per_active_day),
+            format!(
+                "{} commits across {} active day(s).",
+                g.total_commits, g.active_days
+            ),
+            format!(
+                "Average cadence: {:.1} commits per active day.",
+                g.average_commits_per_active_day
+            ),
         ],
     )
 }
@@ -283,17 +334,42 @@ fn build_slides(
     );
 
     if analytics.general.total_commits > 0 {
-        add("total-commits", "Total Commits", "Real work shipped locally", "violet");
-        add("calendar", "Activity Calendar", "Your rhythm across the year", "ocean");
+        add(
+            "total-commits",
+            "Total Commits",
+            "Real work shipped locally",
+            "violet",
+        );
+        add(
+            "calendar",
+            "Activity Calendar",
+            "Your rhythm across the year",
+            "ocean",
+        );
     }
     if analytics.activity.most_active_month.is_some() {
-        add("most-active-month", "Peak Month", "When momentum peaked", "sunset");
+        add(
+            "most-active-month",
+            "Peak Month",
+            "When momentum peaked",
+            "sunset",
+        );
     }
     if analytics.activity.most_active_weekday.is_some() {
-        add("most-active-weekday", "Power Weekday", "Your sharpest day of the week", "mint");
+        add(
+            "most-active-weekday",
+            "Power Weekday",
+            "Your sharpest day of the week",
+            "mint",
+        );
     }
     if analytics.activity.longest_streak.length > 0 {
-        add("streak", "Longest Streak", "Consecutive days of momentum", "gold");
+        add(
+            "streak",
+            "Longest Streak",
+            "Consecutive days of momentum",
+            "gold",
+        );
     }
     if analytics.activity.most_active_hour.is_some() {
         add(
@@ -304,21 +380,51 @@ fn build_slides(
         );
     }
     if !analytics.languages.is_empty() {
-        add("languages", "Languages", "The tools you reached for most", "prism");
+        add(
+            "languages",
+            "Languages",
+            "The tools you reached for most",
+            "prism",
+        );
     }
     if !analytics.repositories.is_empty() {
-        add("repositories", "Top Repositories", "Where your focus lived", "cobalt");
+        add(
+            "repositories",
+            "Top Repositories",
+            "Where your focus lived",
+            "cobalt",
+        );
     }
     if !analytics.top_files.is_empty() {
-        add("files", "Most Modified Files", "The heart of your changes", "slate");
+        add(
+            "files",
+            "Most Modified Files",
+            "The heart of your changes",
+            "slate",
+        );
     }
     if achievements.iter().any(|a| a.unlocked) {
-        add("achievements", "Achievements", "Milestones earned from your history", "royal");
+        add(
+            "achievements",
+            "Achievements",
+            "Milestones earned from your history",
+            "royal",
+        );
     }
     if comparison.is_some() {
-        add("comparison", "Year in Comparison", "How this year stacked up", "teal");
+        add(
+            "comparison",
+            "Year in Comparison",
+            "How this year stacked up",
+            "teal",
+        );
     }
-    add("summary", "Your Summary Card", "Ready to share privately", "aurora");
+    add(
+        "summary",
+        "Your Summary Card",
+        "Ready to share privately",
+        "aurora",
+    );
 
     slides
 }

@@ -1,5 +1,7 @@
 use rusqlite::{params, Connection};
-use shared_models::{RawRepositoryData, ReportSummary, RepositoryInfo, UserPreferences, WrappedReport};
+use shared_models::{
+    RawRepositoryData, ReportSummary, RepositoryInfo, UserPreferences, WrappedReport,
+};
 use std::fs;
 use std::path::Path;
 use std::sync::Mutex;
@@ -157,9 +159,7 @@ impl Database {
 
     pub fn list_repositories(&self) -> Result<Vec<RepositoryInfo>, DbError> {
         let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT payload FROM repositories ORDER BY LOWER(name) ASC",
-        )?;
+        let mut stmt = conn.prepare("SELECT payload FROM repositories ORDER BY LOWER(name) ASC")?;
         let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
         let mut out = Vec::new();
         for row in rows.flatten() {

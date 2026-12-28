@@ -4,8 +4,8 @@ pub mod unified;
 use chrono::{DateTime, Datelike, FixedOffset, IsoWeek, NaiveDate, Timelike};
 use languages::detect_language;
 use shared_models::{
-    ActivityStats, AnalyticsResult, CommitHighlight, ContributorStat, DailyActivity,
-    DirectoryStat, FileExtensionStat, FileStat, GeneralStats, LanguageStat, NamedCount, RawCommit,
+    ActivityStats, AnalyticsResult, CommitHighlight, ContributorStat, DailyActivity, DirectoryStat,
+    FileExtensionStat, FileStat, GeneralStats, LanguageStat, NamedCount, RawCommit,
     RawRepositoryData, RepositoryStats, StreakInfo,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -149,8 +149,18 @@ pub fn compute_analytics(
     let mut file_map: HashMap<(String, String), (u64, u64, u64, Option<String>)> = HashMap::new();
     let mut dir_map: HashMap<String, (u64, u64, u64)> = HashMap::new();
     let mut ext_map: HashMap<String, (HashSet<String>, u64, u64, u64)> = HashMap::new();
-    let mut lang_map: HashMap<String, (&'static str, bool, HashSet<String>, u64, u64, u64, [u64; 12])> =
-        HashMap::new();
+    let mut lang_map: HashMap<
+        String,
+        (
+            &'static str,
+            bool,
+            HashSet<String>,
+            u64,
+            u64,
+            u64,
+            [u64; 12],
+        ),
+    > = HashMap::new();
 
     let mut weekend_commits = 0u64;
     let mut night_commits = 0u64;
@@ -261,16 +271,28 @@ pub fn compute_analytics(
             let ext_entry = ext_map
                 .entry(ext_key)
                 .or_insert_with(|| (HashSet::new(), 0, 0, 0));
-            ext_entry.0.insert(format!("{}:{}", commit.repo_name, file.path));
+            ext_entry
+                .0
+                .insert(format!("{}:{}", commit.repo_name, file.path));
             ext_entry.1 += 1;
             ext_entry.2 += file.additions;
             ext_entry.3 += file.deletions;
 
             if let Some(lang) = detected {
-                let entry = lang_map
-                    .entry(lang.name.to_string())
-                    .or_insert_with(|| (lang.color, lang.is_ambiguous, HashSet::new(), 0, 0, 0, [0u64; 12]));
-                entry.2.insert(format!("{}:{}", commit.repo_name, file.path));
+                let entry = lang_map.entry(lang.name.to_string()).or_insert_with(|| {
+                    (
+                        lang.color,
+                        lang.is_ambiguous,
+                        HashSet::new(),
+                        0,
+                        0,
+                        0,
+                        [0u64; 12],
+                    )
+                });
+                entry
+                    .2
+                    .insert(format!("{}:{}", commit.repo_name, file.path));
                 if !file.is_binary {
                     entry.4 += file.additions;
                     entry.5 += file.deletions;
@@ -478,28 +500,36 @@ pub fn compute_analytics(
     // Top files
     let mut top_files: Vec<FileStat> = file_map
         .into_iter()
-        .map(|((repo_name, path), (commits, additions, deletions, language))| FileStat {
-            path,
-            repo_name,
-            commits,
-            additions,
-            deletions,
-            language,
-        })
+        .map(
+            |((repo_name, path), (commits, additions, deletions, language))| FileStat {
+                path,
+                repo_name,
+                commits,
+                additions,
+                deletions,
+                language,
+            },
+        )
         .collect();
-    top_files.sort_by(|a, b| b.commits.cmp(&a.commits).then_with(|| (b.additions + b.deletions).cmp(&(a.additions + a.deletions))));
+    top_files.sort_by(|a, b| {
+        b.commits
+            .cmp(&a.commits)
+            .then_with(|| (b.additions + b.deletions).cmp(&(a.additions + a.deletions)))
+    });
     top_files.truncate(20);
 
     // Top directories
     let mut top_directories: Vec<DirectoryStat> = dir_map
         .into_iter()
-        .map(|(directory, (commits, additions, deletions))| DirectoryStat {
-            directory,
-            commits,
-            additions,
-            deletions,
-            percentage: pct(commits, total_commits),
-        })
+        .map(
+            |(directory, (commits, additions, deletions))| DirectoryStat {
+                directory,
+                commits,
+                additions,
+                deletions,
+                percentage: pct(commits, total_commits),
+            },
+        )
         .collect();
     top_directories.sort_by(|a, b| b.commits.cmp(&a.commits));
     top_directories.truncate(12);
@@ -508,16 +538,22 @@ pub fn compute_analytics(
     let total_ext_touches: u64 = ext_map.values().map(|v| v.1).sum();
     let mut top_extensions: Vec<FileExtensionStat> = ext_map
         .into_iter()
-        .map(|(extension, (files, commits, additions, deletions))| FileExtensionStat {
-            extension,
-            files_touched: files.len() as u64,
-            commits,
-            additions,
-            deletions,
-            percentage: pct(commits, total_ext_touches),
-        })
+        .map(
+            |(extension, (files, commits, additions, deletions))| FileExtensionStat {
+                extension,
+                files_touched: files.len() as u64,
+                commits,
+                additions,
+                deletions,
+                percentage: pct(commits, total_ext_touches),
+            },
+        )
         .collect();
-    top_extensions.sort_by(|a, b| b.commits.cmp(&a.commits).then_with(|| b.additions.cmp(&a.additions)));
+    top_extensions.sort_by(|a, b| {
+        b.commits
+            .cmp(&a.commits)
+            .then_with(|| b.additions.cmp(&a.additions))
+    });
     top_extensions.truncate(15);
 
     // Language stats
@@ -525,24 +561,29 @@ pub fn compute_analytics(
     let total_lang_touches: u64 = lang_map.values().map(|v| v.3).sum();
     let mut languages: Vec<LanguageStat> = lang_map
         .into_iter()
-        .map(|(language, (color, is_ambiguous, files, commits, additions, deletions, monthly_arr))| {
-            let percentage = if total_lang_add > 0 {
-                pct(additions, total_lang_add)
-            } else {
-                pct(commits, total_lang_touches)
-            };
-            LanguageStat {
+        .map(
+            |(
                 language,
-                color: color.to_string(),
-                files_touched: files.len() as u64,
-                commits,
-                additions,
-                deletions,
-                percentage,
-                is_estimate: is_ambiguous || total_lang_add == 0,
-                monthly: monthly_arr.to_vec(),
-            }
-        })
+                (color, is_ambiguous, files, commits, additions, deletions, monthly_arr),
+            )| {
+                let percentage = if total_lang_add > 0 {
+                    pct(additions, total_lang_add)
+                } else {
+                    pct(commits, total_lang_touches)
+                };
+                LanguageStat {
+                    language,
+                    color: color.to_string(),
+                    files_touched: files.len() as u64,
+                    commits,
+                    additions,
+                    deletions,
+                    percentage,
+                    is_estimate: is_ambiguous || total_lang_add == 0,
+                    monthly: monthly_arr.to_vec(),
+                }
+            },
+        )
         .collect();
     languages.sort_by(|a, b| {
         b.percentage
@@ -554,15 +595,17 @@ pub fn compute_analytics(
     // Contributors
     let mut contributors: Vec<ContributorStat> = contributors_map
         .into_values()
-        .map(|(name, email, commits, additions, deletions, days)| ContributorStat {
-            name,
-            email,
-            commits,
-            additions,
-            deletions,
-            active_days: days.len() as u64,
-            percentage: pct(commits, total_commits),
-        })
+        .map(
+            |(name, email, commits, additions, deletions, days)| ContributorStat {
+                name,
+                email,
+                commits,
+                additions,
+                deletions,
+                active_days: days.len() as u64,
+                percentage: pct(commits, total_commits),
+            },
+        )
         .collect();
     contributors.sort_by(|a, b| b.commits.cmp(&a.commits));
 
@@ -612,10 +655,7 @@ pub fn compute_analytics(
         early_morning_commits,
         late_night_percentage: pct(night_commits, total_commits),
         weekend_percentage: pct(weekend_commits, total_commits),
-        timestamp_note: format!(
-            "Based on commit author timestamps in {}.",
-            timezone_label
-        ),
+        timestamp_note: format!("Based on commit author timestamps in {}.", timezone_label),
     };
 
     AnalyticsResult {
@@ -639,7 +679,10 @@ pub fn compute_analytics(
     }
 }
 
-fn build_daily_calendar(year: i32, map: &BTreeMap<NaiveDate, (u64, u64, u64)>) -> Vec<DailyActivity> {
+fn build_daily_calendar(
+    year: i32,
+    map: &BTreeMap<NaiveDate, (u64, u64, u64)>,
+) -> Vec<DailyActivity> {
     let start = match NaiveDate::from_ymd_opt(year, 1, 1) {
         Some(d) => d,
         None => return Vec::new(),
@@ -763,7 +806,16 @@ mod tests {
     use super::*;
     use shared_models::{FileChange, FileChangeStatus};
 
-    fn make_raw_commit(hash: &str, repo: &str, ts: i64, author: &str, is_merge: bool, file: &str, add: u64, del: u64) -> RawCommit {
+    fn make_raw_commit(
+        hash: &str,
+        repo: &str,
+        ts: i64,
+        author: &str,
+        is_merge: bool,
+        file: &str,
+        add: u64,
+        del: u64,
+    ) -> RawCommit {
         RawCommit {
             hash: hash.to_string(),
             short_hash: hash[..7.min(hash.len())].to_string(),
@@ -805,10 +857,46 @@ mod tests {
             branches: vec!["main".into()],
             tags: vec![],
             commits: vec![
-                make_raw_commit("1111111", "alpha", 1_767_261_600, "Alice", false, "src/main.rs", 20, 5),
-                make_raw_commit("2222222", "alpha", 1_767_394_800, "Alice", false, "src/app.ts", 10, 2),
-                make_raw_commit("3333333", "alpha", 1_767_420_000, "Bob", false, "src/main.rs", 5, 1),
-                make_raw_commit("4444444", "alpha", 1_767_423_600, "Alice", true, "src/main.rs", 0, 0),
+                make_raw_commit(
+                    "1111111",
+                    "alpha",
+                    1_767_261_600,
+                    "Alice",
+                    false,
+                    "src/main.rs",
+                    20,
+                    5,
+                ),
+                make_raw_commit(
+                    "2222222",
+                    "alpha",
+                    1_767_394_800,
+                    "Alice",
+                    false,
+                    "src/app.ts",
+                    10,
+                    2,
+                ),
+                make_raw_commit(
+                    "3333333",
+                    "alpha",
+                    1_767_420_000,
+                    "Bob",
+                    false,
+                    "src/main.rs",
+                    5,
+                    1,
+                ),
+                make_raw_commit(
+                    "4444444",
+                    "alpha",
+                    1_767_423_600,
+                    "Alice",
+                    true,
+                    "src/main.rs",
+                    0,
+                    0,
+                ),
             ],
             warnings: vec![],
         };
@@ -822,9 +910,16 @@ mod tests {
             default_branch: Some("main".into()),
             branches: vec!["main".into()],
             tags: vec![],
-            commits: vec![
-                make_raw_commit("1111111", "beta", 1_767_261_600, "Alice", false, "src/main.rs", 20, 5),
-            ],
+            commits: vec![make_raw_commit(
+                "1111111",
+                "beta",
+                1_767_261_600,
+                "Alice",
+                false,
+                "src/main.rs",
+                20,
+                5,
+            )],
             warnings: vec![],
         };
 
@@ -855,9 +950,16 @@ mod tests {
             default_branch: Some("main".into()),
             branches: vec![],
             tags: vec![],
-            commits: vec![
-                make_raw_commit("aaaaaaa", "alpha", 1_767_261_600, "Alice", true, "a.rs", 0, 0),
-            ],
+            commits: vec![make_raw_commit(
+                "aaaaaaa",
+                "alpha",
+                1_767_261_600,
+                "Alice",
+                true,
+                "a.rs",
+                0,
+                0,
+            )],
             warnings: vec![],
         };
         let excl = compute_analytics(&[repo.clone()], 2026, 0, "UTC", false, None);
@@ -879,9 +981,9 @@ mod tests {
             default_branch: Some("main".into()),
             branches: vec![],
             tags: vec![],
-            commits: vec![
-                make_raw_commit("bbbbbbb", "tz", ts, "Dev", false, "main.rs", 1, 0),
-            ],
+            commits: vec![make_raw_commit(
+                "bbbbbbb", "tz", ts, "Dev", false, "main.rs", 1, 0,
+            )],
             warnings: vec![],
         };
 

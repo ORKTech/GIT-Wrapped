@@ -31,7 +31,10 @@ pub fn validate_remote_url(raw: &str) -> Result<String, CloneError> {
             "URL cannot start with '-'.".to_string(),
         ));
     }
-    if url.chars().any(|c| c.is_whitespace() || matches!(c, ';' | '&' | '|' | '`' | '$')) {
+    if url
+        .chars()
+        .any(|c| c.is_whitespace() || matches!(c, ';' | '&' | '|' | '`' | '$'))
+    {
         return Err(CloneError::InvalidUrl(
             "URL contains unsupported characters.".to_string(),
         ));
@@ -55,10 +58,7 @@ pub fn validate_remote_url(raw: &str) -> Result<String, CloneError> {
 /// Extract a filesystem-safe repository folder name from a remote URL.
 pub fn repo_name_from_url(url: &str) -> String {
     let trimmed = url.trim().trim_end_matches('/');
-    let after_sep = trimmed
-        .rsplit(['/', ':'])
-        .next()
-        .unwrap_or("repository");
+    let after_sep = trimmed.rsplit(['/', ':']).next().unwrap_or("repository");
     let without_git = after_sep.strip_suffix(".git").unwrap_or(after_sep);
     let safe: String = without_git
         .chars()
@@ -140,8 +140,11 @@ pub fn clone_repository_safe(
                     || stderr.contains("could not read Username")
                 {
                     "Authentication required. Configure Git Credential Manager for private repositories, or import a public repository URL.".to_string()
-                } else if stderr.contains("not found") || stderr.contains("does not appear to be a git repository") {
-                    "Repository not found or URL is invalid. Double-check the URL and try again.".to_string()
+                } else if stderr.contains("not found")
+                    || stderr.contains("does not appear to be a git repository")
+                {
+                    "Repository not found or URL is invalid. Double-check the URL and try again."
+                        .to_string()
                 } else if stderr.is_empty() {
                     format!("git clone exited with status {}", status)
                 } else {
@@ -171,9 +174,18 @@ mod tests {
 
     #[test]
     fn extracts_repo_names_cleanly() {
-        assert_eq!(repo_name_from_url("https://github.com/user/my-app.git"), "my-app");
-        assert_eq!(repo_name_from_url("https://github.com/user/my-app/"), "my-app");
-        assert_eq!(repo_name_from_url("git@github.com:user/cool_lib.git"), "cool_lib");
+        assert_eq!(
+            repo_name_from_url("https://github.com/user/my-app.git"),
+            "my-app"
+        );
+        assert_eq!(
+            repo_name_from_url("https://github.com/user/my-app/"),
+            "my-app"
+        );
+        assert_eq!(
+            repo_name_from_url("git@github.com:user/cool_lib.git"),
+            "cool_lib"
+        );
     }
 
     #[test]

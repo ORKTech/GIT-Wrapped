@@ -216,12 +216,24 @@ pub fn fetch_github_profile_repos(
                 name,
                 full_name,
                 html_url,
-                description: v.get("description").and_then(|d| d.as_str()).map(|s| s.to_string()),
-                language: v.get("language").and_then(|d| d.as_str()).map(|s| s.to_string()),
-                stargazers_count: v.get("stargazers_count").and_then(|d| d.as_u64()).unwrap_or(0),
+                description: v
+                    .get("description")
+                    .and_then(|d| d.as_str())
+                    .map(|s| s.to_string()),
+                language: v
+                    .get("language")
+                    .and_then(|d| d.as_str())
+                    .map(|s| s.to_string()),
+                stargazers_count: v
+                    .get("stargazers_count")
+                    .and_then(|d| d.as_u64())
+                    .unwrap_or(0),
                 fork: v.get("fork").and_then(|d| d.as_bool()).unwrap_or(false),
                 is_private: v.get("private").and_then(|d| d.as_bool()).unwrap_or(false),
-                pushed_at: v.get("pushed_at").and_then(|d| d.as_str()).map(|s| s.to_string()),
+                pushed_at: v
+                    .get("pushed_at")
+                    .and_then(|d| d.as_str())
+                    .map(|s| s.to_string()),
             })
         })
         .collect();
@@ -291,14 +303,8 @@ pub fn fetch_github_repository_data(
     }
 
     let fetcher = UreqFetcher::new();
-    let (data, diag) = fetch_github_with_fetcher(
-        &fetcher,
-        repo_url,
-        year,
-        token,
-        max_pages,
-        cancel_flag,
-    )?;
+    let (data, diag) =
+        fetch_github_with_fetcher(&fetcher, repo_url, year, token, max_pages, cancel_flag)?;
 
     if token.map(|s| s.trim()).filter(|s| !s.is_empty()).is_none() {
         if let Ok(mut guard) = remote_cache().lock() {
@@ -377,12 +383,18 @@ pub fn fetch_github_with_fetcher<F: HttpFetcher>(
             }
         }
         if resp.status == 404 || resp.status == 401 {
-            return Err(RemoteError::NotFoundOrDenied { status: resp.status });
+            return Err(RemoteError::NotFoundOrDenied {
+                status: resp.status,
+            });
         }
         if resp.status >= 400 {
             let msg = serde_json::from_str::<serde_json::Value>(&resp.body)
                 .ok()
-                .and_then(|v| v.get("message").and_then(|m| m.as_str()).map(|s| s.to_string()))
+                .and_then(|v| {
+                    v.get("message")
+                        .and_then(|m| m.as_str())
+                        .map(|s| s.to_string())
+                })
                 .unwrap_or_else(|| "Unexpected API error".to_string());
             return Err(RemoteError::Http {
                 status: resp.status,
@@ -434,7 +446,11 @@ pub fn fetch_github_with_fetcher<F: HttpFetcher>(
             Ok(r) if r.status == 200 => serde_json::from_str::<Vec<serde_json::Value>>(&r.body)
                 .unwrap_or_default()
                 .into_iter()
-                .filter_map(|b| b.get("name").and_then(|n| n.as_str()).map(|s| s.to_string()))
+                .filter_map(|b| {
+                    b.get("name")
+                        .and_then(|n| n.as_str())
+                        .map(|s| s.to_string())
+                })
                 .collect(),
             _ => Vec::new(),
         }
@@ -454,7 +470,8 @@ pub fn fetch_github_with_fetcher<F: HttpFetcher>(
                     sorted.sort_by(|a, b| b.1.cmp(&a.1));
                     let top: Vec<String> = sorted.into_iter().take(5).map(|(k, _)| k).collect();
                     if !top.is_empty() {
-                        diag.notes.push(format!("GitHub languages: {}", top.join(", ")));
+                        diag.notes
+                            .push(format!("GitHub languages: {}", top.join(", ")));
                     }
                 }
             }
@@ -493,8 +510,9 @@ pub fn fetch_github_with_fetcher<F: HttpFetcher>(
         }
         handle_status(&resp)?;
 
-        let items: Vec<serde_json::Value> = serde_json::from_str(&resp.body)
-            .map_err(|e| RemoteError::Parse(format!("Invalid commits JSON on page {}: {}", page, e)))?;
+        let items: Vec<serde_json::Value> = serde_json::from_str(&resp.body).map_err(|e| {
+            RemoteError::Parse(format!("Invalid commits JSON on page {}: {}", page, e))
+        })?;
 
         diag.pages_fetched += 1;
         let page_len = items.len();
@@ -515,7 +533,9 @@ pub fn fetch_github_with_fetcher<F: HttpFetcher>(
 
             let commit_obj = item.get("commit").unwrap_or(&serde_json::Value::Null);
             let author_obj = commit_obj.get("author").unwrap_or(&serde_json::Value::Null);
-            let committer_obj = commit_obj.get("committer").unwrap_or(&serde_json::Value::Null);
+            let committer_obj = commit_obj
+                .get("committer")
+                .unwrap_or(&serde_json::Value::Null);
 
             let date_str = author_obj
                 .get("date")
@@ -570,7 +590,12 @@ pub fn fetch_github_with_fetcher<F: HttpFetcher>(
                 .get("message")
                 .and_then(|v| v.as_str())
                 .unwrap_or("(no commit message)");
-            let summary = message.lines().next().unwrap_or("(no commit message)").trim().to_string();
+            let summary = message
+                .lines()
+                .next()
+                .unwrap_or("(no commit message)")
+                .trim()
+                .to_string();
 
             let parent_count = item
                 .get("parents")
@@ -703,12 +728,36 @@ mod tests {
         let mut map = HashMap::new();
         map.insert("repos/o/r/commits?since=2026-01-01T00:00:00Z&until=2026-12-31T23:59:59Z&per_page=100&page=1".into(), resp(200, &format!("[{}]", page1.join(",")), vec![("x-ratelimit-remaining", "58"), ("link", "<next>; rel=\"next\"")]));
         map.insert("repos/o/r/commits?since=2026-01-01T00:00:00Z&until=2026-12-31T23:59:59Z&per_page=100&page=2".into(), resp(200, &page2, vec![("x-ratelimit-remaining", "57")]));
-        map.insert("repos/o/r/branches".into(), resp(200, r#"[{"name":"main"}]"#, vec![]));
-        map.insert("repos/o/r/languages".into(), resp(200, r#"{"Rust":1200}"#, vec![]));
-        map.insert("repos/o/r/contributors".into(), resp(200, r#"[{"login":"alice"}]"#, vec![]));
-        map.insert("repos/o/r".into(), resp(200, r#"{"full_name":"o/r","default_branch":"main","size":10}"#, vec![]));
+        map.insert(
+            "repos/o/r/branches".into(),
+            resp(200, r#"[{"name":"main"}]"#, vec![]),
+        );
+        map.insert(
+            "repos/o/r/languages".into(),
+            resp(200, r#"{"Rust":1200}"#, vec![]),
+        );
+        map.insert(
+            "repos/o/r/contributors".into(),
+            resp(200, r#"[{"login":"alice"}]"#, vec![]),
+        );
+        map.insert(
+            "repos/o/r".into(),
+            resp(
+                200,
+                r#"{"full_name":"o/r","default_branch":"main","size":10}"#,
+                vec![],
+            ),
+        );
 
-        let (data, diag) = fetch_github_with_fetcher(&MockFetcher { responses: map }, "https://github.com/o/r", 2026, None, 5, None).unwrap();
+        let (data, diag) = fetch_github_with_fetcher(
+            &MockFetcher { responses: map },
+            "https://github.com/o/r",
+            2026,
+            None,
+            5,
+            None,
+        )
+        .unwrap();
         assert_eq!(diag.pages_fetched, 2);
         assert_eq!(diag.commits_retrieved, 102);
         assert_eq!(diag.unique_commits, 101);
@@ -719,14 +768,45 @@ mod tests {
     #[test]
     fn handles_empty_repo_and_rate_limits_explicitly() {
         let mut empty_map = HashMap::new();
-        empty_map.insert("repos/o/empty/commits".into(), resp(409, r#"{"message":"Git Repository is empty."}"#, vec![]));
-        empty_map.insert("repos/o/empty".into(), resp(200, r#"{"full_name":"o/empty","size":0}"#, vec![]));
-        let (data, _) = fetch_github_with_fetcher(&MockFetcher { responses: empty_map }, "https://github.com/o/empty", 2026, None, 3, None).unwrap();
+        empty_map.insert(
+            "repos/o/empty/commits".into(),
+            resp(409, r#"{"message":"Git Repository is empty."}"#, vec![]),
+        );
+        empty_map.insert(
+            "repos/o/empty".into(),
+            resp(200, r#"{"full_name":"o/empty","size":0}"#, vec![]),
+        );
+        let (data, _) = fetch_github_with_fetcher(
+            &MockFetcher {
+                responses: empty_map,
+            },
+            "https://github.com/o/empty",
+            2026,
+            None,
+            3,
+            None,
+        )
+        .unwrap();
         assert!(data.is_empty);
 
         let mut rl_map = HashMap::new();
-        rl_map.insert("repos/o/rl".into(), resp(403, r#"{"message":"API rate limit exceeded"}"#, vec![("x-ratelimit-remaining", "0"), ("x-ratelimit-limit", "60")]));
-        let err = fetch_github_with_fetcher(&MockFetcher { responses: rl_map }, "https://github.com/o/rl", 2026, None, 3, None).unwrap_err();
+        rl_map.insert(
+            "repos/o/rl".into(),
+            resp(
+                403,
+                r#"{"message":"API rate limit exceeded"}"#,
+                vec![("x-ratelimit-remaining", "0"), ("x-ratelimit-limit", "60")],
+            ),
+        );
+        let err = fetch_github_with_fetcher(
+            &MockFetcher { responses: rl_map },
+            "https://github.com/o/rl",
+            2026,
+            None,
+            3,
+            None,
+        )
+        .unwrap_err();
         assert!(matches!(err, RemoteError::RateLimited { .. }));
     }
 }

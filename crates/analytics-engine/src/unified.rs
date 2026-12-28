@@ -59,7 +59,10 @@ pub fn canonical_repo_key(name: &str, path_or_url: &str) -> String {
 /// Detect whether a `RawRepositoryData` record originated from a remote API provider.
 pub fn is_remote_repo(repo: &RawRepositoryData) -> bool {
     let p = repo.path.to_lowercase();
-    p.starts_with("https://") || p.starts_with("http://") || p.starts_with("git@") || p.starts_with("ssh://")
+    p.starts_with("https://")
+        || p.starts_with("http://")
+        || p.starts_with("git@")
+        || p.starts_with("ssh://")
 }
 
 /// Merge local and online `RawRepositoryData` into a single deduplicated repository list
@@ -183,7 +186,11 @@ pub fn unify_repositories(
                 new_projects += 1;
             }
             let days = active_days_in_year.len();
-            if best_consistent.as_ref().map(|(_, d)| days > *d).unwrap_or(true) {
+            if best_consistent
+                .as_ref()
+                .map(|(_, d)| days > *d)
+                .unwrap_or(true)
+            {
                 best_consistent = Some((repo.name.clone(), days));
             }
         }

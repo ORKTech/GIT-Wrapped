@@ -57,9 +57,13 @@ pub fn redact_report(report: &WrappedReport, privacy: &ExportPrivacyOptions) -> 
                 .cloned()
                 .unwrap_or_else(|| "Hidden Repository".to_string());
         }
-        for c in [&mut r.analytics.first_commit, &mut r.analytics.last_commit, &mut r.analytics.largest_commit]
-            .into_iter()
-            .flatten()
+        for c in [
+            &mut r.analytics.first_commit,
+            &mut r.analytics.last_commit,
+            &mut r.analytics.largest_commit,
+        ]
+        .into_iter()
+        .flatten()
         {
             c.repo_name = map
                 .get(&c.repo_name)
@@ -79,9 +83,13 @@ pub fn redact_report(report: &WrappedReport, privacy: &ExportPrivacyOptions) -> 
             c.name = format!("Contributor {}", i + 1);
             c.email = String::new();
         }
-        for c in [&mut r.analytics.first_commit, &mut r.analytics.last_commit, &mut r.analytics.largest_commit]
-            .into_iter()
-            .flatten()
+        for c in [
+            &mut r.analytics.first_commit,
+            &mut r.analytics.last_commit,
+            &mut r.analytics.largest_commit,
+        ]
+        .into_iter()
+        .flatten()
         {
             c.author_name = "Anonymous".to_string();
         }
@@ -118,7 +126,12 @@ pub fn export_report(
             (json, "json")
         }
         ExportFormat::Svg => {
-            let svg = render_summary_svg(&redacted, &request.aspect_ratio, &request.theme, request.privacy.show_branding);
+            let svg = render_summary_svg(
+                &redacted,
+                &request.aspect_ratio,
+                &request.theme,
+                request.privacy.show_branding,
+            );
             (svg.into_bytes(), "svg")
         }
         ExportFormat::Png => {
@@ -137,7 +150,8 @@ pub fn export_report(
                 (raw, "jpeg")
             } else {
                 return Err(ExportError::InvalidPng(
-                    "JPEG export requires a rendered canvas payload from the desktop app.".to_string(),
+                    "JPEG export requires a rendered canvas payload from the desktop app."
+                        .to_string(),
                 ));
             }
         }
@@ -173,7 +187,9 @@ fn decode_data_url_png(data_url: &str) -> Result<Vec<u8>, ExportError> {
         .map_err(|e| ExportError::InvalidPng(e.to_string()))?;
     // Verify PNG magic signature
     if bytes.len() < 8 || &bytes[0..8] != b"\x89PNG\r\n\x1a\n" {
-        return Err(ExportError::InvalidPng("Payload is not a valid PNG image".to_string()));
+        return Err(ExportError::InvalidPng(
+            "Payload is not a valid PNG image".to_string(),
+        ));
     }
     Ok(bytes)
 }
@@ -188,7 +204,9 @@ fn decode_data_url_jpeg(data_url: &str) -> Result<Vec<u8>, ExportError> {
         .map_err(|e| ExportError::InvalidPng(e.to_string()))?;
     // Verify JPEG SOI magic bytes (FF D8)
     if bytes.len() < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
-        return Err(ExportError::InvalidPng("Payload is not a valid JPEG image".to_string()));
+        return Err(ExportError::InvalidPng(
+            "Payload is not a valid JPEG image".to_string(),
+        ));
     }
     Ok(bytes)
 }
@@ -196,7 +214,9 @@ fn decode_data_url_jpeg(data_url: &str) -> Result<Vec<u8>, ExportError> {
 /// Export multiple rendered assets (PNG/JPEG/SVG/JSON/PDF) into a single valid ZIP archive.
 pub fn export_batch_zip(request: &BatchExportRequest) -> Result<ExportResult, ExportError> {
     if request.files.is_empty() {
-        return Err(ExportError::InvalidZip("No files selected for ZIP export.".to_string()));
+        return Err(ExportError::InvalidZip(
+            "No files selected for ZIP export.".to_string(),
+        ));
     }
 
     let out_path = Path::new(&request.output_path);
@@ -216,7 +236,9 @@ pub fn export_batch_zip(request: &BatchExportRequest) -> Result<ExportResult, Ex
             .unwrap_or(&file.data_base64);
         let bytes = base64::engine::general_purpose::STANDARD
             .decode(raw_b64.trim())
-            .map_err(|e| ExportError::InvalidZip(format!("Invalid base64 for '{}': {}", safe_name, e)))?;
+            .map_err(|e| {
+                ExportError::InvalidZip(format!("Invalid base64 for '{}': {}", safe_name, e))
+            })?;
         entries.push((safe_name, bytes));
     }
 
@@ -245,7 +267,11 @@ fn sanitize_zip_filename(name: &str) -> String {
             }
         })
         .collect();
-    if safe.is_empty() { "asset.bin".to_string() } else { safe }
+    if safe.is_empty() {
+        "asset.bin".to_string()
+    } else {
+        safe
+    }
 }
 
 fn crc32(data: &[u8]) -> u32 {
@@ -277,15 +303,15 @@ fn build_stored_zip(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
         // Local file header
         out.extend_from_slice(&0x0403_4B50u32.to_le_bytes());
         out.extend_from_slice(&20u16.to_le_bytes()); // version needed
-        out.extend_from_slice(&0u16.to_le_bytes());  // flags
-        out.extend_from_slice(&0u16.to_le_bytes());  // STORE method
-        out.extend_from_slice(&0u16.to_le_bytes());  // mod time
-        out.extend_from_slice(&0u16.to_le_bytes());  // mod date
+        out.extend_from_slice(&0u16.to_le_bytes()); // flags
+        out.extend_from_slice(&0u16.to_le_bytes()); // STORE method
+        out.extend_from_slice(&0u16.to_le_bytes()); // mod time
+        out.extend_from_slice(&0u16.to_le_bytes()); // mod date
         out.extend_from_slice(&crc.to_le_bytes());
         out.extend_from_slice(&size.to_le_bytes());
         out.extend_from_slice(&size.to_le_bytes());
         out.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
-        out.extend_from_slice(&0u16.to_le_bytes());  // extra length
+        out.extend_from_slice(&0u16.to_le_bytes()); // extra length
         out.extend_from_slice(name_bytes);
         out.extend_from_slice(data);
 
@@ -293,19 +319,19 @@ fn build_stored_zip(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
         central.extend_from_slice(&0x0201_4B50u32.to_le_bytes());
         central.extend_from_slice(&20u16.to_le_bytes()); // version made by
         central.extend_from_slice(&20u16.to_le_bytes()); // version needed
-        central.extend_from_slice(&0u16.to_le_bytes());  // flags
-        central.extend_from_slice(&0u16.to_le_bytes());  // method
-        central.extend_from_slice(&0u16.to_le_bytes());  // mod time
-        central.extend_from_slice(&0u16.to_le_bytes());  // mod date
+        central.extend_from_slice(&0u16.to_le_bytes()); // flags
+        central.extend_from_slice(&0u16.to_le_bytes()); // method
+        central.extend_from_slice(&0u16.to_le_bytes()); // mod time
+        central.extend_from_slice(&0u16.to_le_bytes()); // mod date
         central.extend_from_slice(&crc.to_le_bytes());
         central.extend_from_slice(&size.to_le_bytes());
         central.extend_from_slice(&size.to_le_bytes());
         central.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
-        central.extend_from_slice(&0u16.to_le_bytes());  // extra len
-        central.extend_from_slice(&0u16.to_le_bytes());  // comment len
-        central.extend_from_slice(&0u16.to_le_bytes());  // disk start
-        central.extend_from_slice(&0u16.to_le_bytes());  // internal attrs
-        central.extend_from_slice(&0u32.to_le_bytes());  // external attrs
+        central.extend_from_slice(&0u16.to_le_bytes()); // extra len
+        central.extend_from_slice(&0u16.to_le_bytes()); // comment len
+        central.extend_from_slice(&0u16.to_le_bytes()); // disk start
+        central.extend_from_slice(&0u16.to_le_bytes()); // internal attrs
+        central.extend_from_slice(&0u32.to_le_bytes()); // external attrs
         central.extend_from_slice(&offset.to_le_bytes());
         central.extend_from_slice(name_bytes);
     }
@@ -358,8 +384,16 @@ pub fn render_summary_svg(
     let bg2 = if is_light { "#e0e7ff" } else { "#1a1033" };
     let text_primary = if is_light { "#0f172a" } else { "#f8fafc" };
     let text_muted = if is_light { "#475569" } else { "#94a3b8" };
-    let card_bg = if is_light { "rgba(255,255,255,0.82)" } else { "rgba(255,255,255,0.06)" };
-    let card_stroke = if is_light { "rgba(15,23,42,0.08)" } else { "rgba(255,255,255,0.12)" };
+    let card_bg = if is_light {
+        "rgba(255,255,255,0.82)"
+    } else {
+        "rgba(255,255,255,0.06)"
+    };
+    let card_stroke = if is_light {
+        "rgba(15,23,42,0.08)"
+    } else {
+        "rgba(255,255,255,0.12)"
+    };
 
     let g = &report.analytics.general;
     let a = &report.analytics.activity;
@@ -386,7 +420,8 @@ pub fn render_summary_svg(
     let bar_total_w = w - pad * 2;
     for (i, lang) in report.analytics.languages.iter().take(4).enumerate() {
         let y = bar_y_start + (i as u32 * 44);
-        let fill_w = ((lang.percentage / 100.0) * (bar_total_w.saturating_sub(220) as f64)).max(12.0) as u32;
+        let fill_w =
+            ((lang.percentage / 100.0) * (bar_total_w.saturating_sub(220) as f64)).max(12.0) as u32;
         lang_bars.push_str(&format!(
             r#"<text x="{x}" y="{ty}" fill="{tp}" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="20" font-weight="600">{name}</text>
 <rect x="{bx}" y="{by}" width="{bw}" height="16" rx="8" fill="{bg}"/>
@@ -511,43 +546,120 @@ pub fn render_report_pdf(report: &WrappedReport, show_branding: bool) -> Vec<u8>
     let a = &report.analytics.activity;
 
     let mut lines: Vec<(f32, bool, String)> = Vec::new();
-    lines.push((22.0, true, format!("Git Wrapped {} - Annual Report", report.year)));
-    lines.push((12.0, false, format!("Persona: {}", report.developer_persona)));
+    lines.push((
+        22.0,
+        true,
+        format!("Git Wrapped {} - Annual Report", report.year),
+    ));
+    lines.push((
+        12.0,
+        false,
+        format!("Persona: {}", report.developer_persona),
+    ));
     lines.push((10.0, false, report.developer_persona_description.clone()));
-    lines.push((10.0, false, format!("Timezone: {} | Merges included: {}", report.timezone_label, report.include_merges)));
+    lines.push((
+        10.0,
+        false,
+        format!(
+            "Timezone: {} | Merges included: {}",
+            report.timezone_label, report.include_merges
+        ),
+    ));
     lines.push((10.0, false, String::new()));
 
     lines.push((14.0, true, "Overview".to_string()));
     lines.push((10.5, false, format!("Total Commits: {}", g.total_commits)));
-    lines.push((10.5, false, format!("Active Days: {} | Active Weeks: {} | Active Months: {}", g.active_days, g.active_weeks, g.active_months)));
-    lines.push((10.5, false, format!("Repositories: {} | Contributors: {}", g.total_repositories, g.total_contributors)));
-    lines.push((10.5, false, format!("Lines Added: +{} | Lines Deleted: -{} | Net: {}", g.total_additions, g.total_deletions, g.net_line_changes)));
-    lines.push((10.5, false, format!("Average Commits / Active Day: {:.1}", g.average_commits_per_active_day)));
-    lines.push((10.5, false, format!("Longest Streak: {} day(s)", a.longest_streak.length)));
+    lines.push((
+        10.5,
+        false,
+        format!(
+            "Active Days: {} | Active Weeks: {} | Active Months: {}",
+            g.active_days, g.active_weeks, g.active_months
+        ),
+    ));
+    lines.push((
+        10.5,
+        false,
+        format!(
+            "Repositories: {} | Contributors: {}",
+            g.total_repositories, g.total_contributors
+        ),
+    ));
+    lines.push((
+        10.5,
+        false,
+        format!(
+            "Lines Added: +{} | Lines Deleted: -{} | Net: {}",
+            g.total_additions, g.total_deletions, g.net_line_changes
+        ),
+    ));
+    lines.push((
+        10.5,
+        false,
+        format!(
+            "Average Commits / Active Day: {:.1}",
+            g.average_commits_per_active_day
+        ),
+    ));
+    lines.push((
+        10.5,
+        false,
+        format!("Longest Streak: {} day(s)", a.longest_streak.length),
+    ));
     if let Some(m) = &a.most_active_month {
-        lines.push((10.5, false, format!("Most Active Month: {} ({} commits)", m.label, m.commits)));
+        lines.push((
+            10.5,
+            false,
+            format!("Most Active Month: {} ({} commits)", m.label, m.commits),
+        ));
     }
     if let Some(d) = &a.most_active_weekday {
-        lines.push((10.5, false, format!("Most Active Weekday: {} ({} commits)", d.label, d.commits)));
+        lines.push((
+            10.5,
+            false,
+            format!("Most Active Weekday: {} ({} commits)", d.label, d.commits),
+        ));
     }
     lines.push((10.0, false, String::new()));
 
     lines.push((14.0, true, "Top Languages (Estimated)".to_string()));
     for lang in report.analytics.languages.iter().take(6) {
-        lines.push((10.5, false, format!("- {}: {:.1}% ({} commits, +{} / -{})", lang.language, lang.percentage, lang.commits, lang.additions, lang.deletions)));
+        lines.push((
+            10.5,
+            false,
+            format!(
+                "- {}: {:.1}% ({} commits, +{} / -{})",
+                lang.language, lang.percentage, lang.commits, lang.additions, lang.deletions
+            ),
+        ));
     }
     lines.push((10.0, false, String::new()));
 
     lines.push((14.0, true, "Top Repositories".to_string()));
     for repo in report.analytics.repositories.iter().take(6) {
-        lines.push((10.5, false, format!("- {}: {} commits ({:.1}%), {} active days", repo.name, repo.commits, repo.percentage, repo.active_days)));
+        lines.push((
+            10.5,
+            false,
+            format!(
+                "- {}: {} commits ({:.1}%), {} active days",
+                repo.name, repo.commits, repo.percentage, repo.active_days
+            ),
+        ));
     }
     lines.push((10.0, false, String::new()));
 
     let unlocked: Vec<_> = report.achievements.iter().filter(|x| x.unlocked).collect();
-    lines.push((14.0, true, format!("Unlocked Achievements ({})", unlocked.len())));
+    lines.push((
+        14.0,
+        true,
+        format!("Unlocked Achievements ({})", unlocked.len()),
+    ));
     for ach in unlocked.iter().take(12) {
-        lines.push((10.5, false, format!("- {} [{:?}]: {}", ach.name, ach.rarity, ach.description)));
+        lines.push((
+            10.5,
+            false,
+            format!("- {} [{:?}]: {}", ach.name, ach.rarity, ach.description),
+        ));
     }
 
     if let Some(cmp) = &report.comparison {
@@ -558,7 +670,11 @@ pub fn render_report_pdf(report: &WrappedReport, show_branding: bool) -> Vec<u8>
 
     if show_branding {
         lines.push((10.0, false, String::new()));
-        lines.push((9.0, false, "Generated locally by Git Wrapped - Your year in code.".to_string()));
+        lines.push((
+            9.0,
+            false,
+            "Generated locally by Git Wrapped - Your year in code.".to_string(),
+        ));
     }
 
     // Build multi-page PDF streams so long reports never clip off a single page
@@ -574,7 +690,9 @@ pub fn render_report_pdf(report: &WrappedReport, show_branding: bool) -> Vec<u8>
         }
         let font = if bold { "/F2" } else { "/F1" };
         let safe = pdf_escape(&text);
-        content.push_str(&format!("{font} {size:.1} Tf\n1 0 0 1 54 {y:.1} Tm\n({safe}) Tj\n"));
+        content.push_str(&format!(
+            "{font} {size:.1} Tf\n1 0 0 1 54 {y:.1} Tm\n({safe}) Tj\n"
+        ));
         y -= size * 1.45;
     }
     content.push_str("ET\n");
@@ -615,13 +733,20 @@ fn build_multi_page_pdf(streams: &[Vec<u8>], title: &str, creator: &str) -> Vec<
 
     // Object IDs: 1=Catalog, 2=Pages, 3=Info, 4=F1, 5=F2, then pairs of (Page, Content)
     let page_count = streams.len();
-    let kids: Vec<String> = (0..page_count).map(|i| format!("{} 0 R", 6 + i * 2)).collect();
+    let kids: Vec<String> = (0..page_count)
+        .map(|i| format!("{} 0 R", 6 + i * 2))
+        .collect();
 
     push_obj(&mut pdf, &mut offsets, b"<< /Type /Catalog /Pages 2 0 R >>");
     push_obj(
         &mut pdf,
         &mut offsets,
-        format!("<< /Type /Pages /Kids [{}] /Count {} >>", kids.join(" "), page_count).as_bytes(),
+        format!(
+            "<< /Type /Pages /Kids [{}] /Count {} >>",
+            kids.join(" "),
+            page_count
+        )
+        .as_bytes(),
     );
     push_obj(
         &mut pdf,
@@ -633,8 +758,16 @@ fn build_multi_page_pdf(streams: &[Vec<u8>], title: &str, creator: &str) -> Vec<
         )
         .as_bytes(),
     );
-    push_obj(&mut pdf, &mut offsets, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
-    push_obj(&mut pdf, &mut offsets, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+    push_obj(
+        &mut pdf,
+        &mut offsets,
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    );
+    push_obj(
+        &mut pdf,
+        &mut offsets,
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    );
 
     for (i, stream) in streams.iter().enumerate() {
         let content_id = 7 + i * 2;

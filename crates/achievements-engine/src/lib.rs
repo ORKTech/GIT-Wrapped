@@ -244,7 +244,11 @@ fn build(
     supporting_stats: Vec<String>,
 ) -> Achievement {
     let percent = if target <= 0.0 {
-        if unlocked { 100.0 } else { 0.0 }
+        if unlocked {
+            100.0
+        } else {
+            0.0
+        }
     } else {
         ((current / target) * 100.0).clamp(0.0, 100.0)
     };
@@ -259,7 +263,10 @@ fn build(
         progress_current: current,
         progress_target: target,
         progress_percent: (percent * 10.0).round() / 10.0,
-        supporting_stats: supporting_stats.into_iter().filter(|s| !s.is_empty()).collect(),
+        supporting_stats: supporting_stats
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect(),
     }
 }
 
@@ -296,7 +303,12 @@ mod tests {
 
         let ach = evaluate_achievements(&analytics);
         assert_eq!(ach.len(), 12);
-        assert!(ach.iter().find(|a| a.id == "first-commit").unwrap().unlocked);
+        assert!(
+            ach.iter()
+                .find(|a| a.id == "first-commit")
+                .unwrap()
+                .unlocked
+        );
         assert!(ach.iter().find(|a| a.id == "polyglot").unwrap().unlocked);
         assert!(!ach.iter().find(|a| a.id == "busy-bee").unwrap().unlocked);
     }

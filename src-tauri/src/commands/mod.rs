@@ -47,10 +47,7 @@ pub fn get_preferences(state: State<'_, AppState>) -> Result<UserPreferences, St
 }
 
 #[tauri::command]
-pub fn save_preferences(
-    state: State<'_, AppState>,
-    prefs: UserPreferences,
-) -> Result<(), String> {
+pub fn save_preferences(state: State<'_, AppState>, prefs: UserPreferences) -> Result<(), String> {
     state.db.save_preferences(&prefs).map_err(|e| e.to_string())
 }
 
@@ -68,7 +65,10 @@ pub fn add_repositories(
     for p in paths {
         let info = inspect_repository(Path::new(&p));
         if info.is_valid {
-            state.db.upsert_repository(&info).map_err(|e| e.to_string())?;
+            state
+                .db
+                .upsert_repository(&info)
+                .map_err(|e| e.to_string())?;
         }
         added.push(info);
     }
@@ -112,7 +112,10 @@ pub fn refresh_repository(
 ) -> Result<RepositoryInfo, String> {
     if path.starts_with("http://") || path.starts_with("https://") {
         if let Ok(existing) = state.db.list_repositories() {
-            if let Some(prev) = existing.into_iter().find(|r| r.path.eq_ignore_ascii_case(&path)) {
+            if let Some(prev) = existing
+                .into_iter()
+                .find(|r| r.path.eq_ignore_ascii_case(&path))
+            {
                 return Ok(prev);
             }
         }
@@ -120,14 +123,20 @@ pub fn refresh_repository(
     }
     let mut info = inspect_repository(Path::new(&path));
     if let Ok(existing) = state.db.list_repositories() {
-        if let Some(prev) = existing.iter().find(|r| r.path.eq_ignore_ascii_case(&info.path)) {
+        if let Some(prev) = existing
+            .iter()
+            .find(|r| r.path.eq_ignore_ascii_case(&info.path))
+        {
             info.id = prev.id.clone();
             info.excluded = prev.excluded;
             info.selected = prev.selected;
             info.last_analyzed_at = prev.last_analyzed_at.clone();
         }
     }
-    state.db.upsert_repository(&info).map_err(|e| e.to_string())?;
+    state
+        .db
+        .upsert_repository(&info)
+        .map_err(|e| e.to_string())?;
     Ok(info)
 }
 
@@ -529,7 +538,9 @@ pub async fn analyze_remote_github(
                     if let Ok(Some(cached)) = db.get_remote_raw_data(&r.path, year) {
                         remote_raws.push(cached);
                     }
-                } else if let Ok(data) = extract_repository_data(Path::new(&r.path), &opts, |_, _| {}) {
+                } else if let Ok(data) =
+                    extract_repository_data(Path::new(&r.path), &opts, |_, _| {})
+                {
                     local_raws.push(data);
                 }
             }
@@ -548,7 +559,10 @@ pub async fn analyze_remote_github(
             true,
         );
         let _ = db.save_report(&report);
-        Ok(RemoteAnalysisResponse { report, diagnostics })
+        Ok(RemoteAnalysisResponse {
+            report,
+            diagnostics,
+        })
     })
     .await
     .map_err(|e| format!("Background task error: {}", e))?;
@@ -675,7 +689,9 @@ pub async fn analyze_remote_github_batch(
                     if let Ok(Some(cached)) = db.get_remote_raw_data(&r.path, year) {
                         remote_raws.push(cached);
                     }
-                } else if let Ok(data) = extract_repository_data(Path::new(&r.path), &opts, |_, _| {}) {
+                } else if let Ok(data) =
+                    extract_repository_data(Path::new(&r.path), &opts, |_, _| {})
+                {
                     local_raws.push(data);
                 }
             }
@@ -707,10 +723,7 @@ pub async fn analyze_remote_github_batch(
 }
 
 #[tauri::command]
-pub fn delete_imported_directory(
-    state: State<'_, AppState>,
-    path: String,
-) -> Result<(), String> {
+pub fn delete_imported_directory(state: State<'_, AppState>, path: String) -> Result<(), String> {
     let target = Path::new(&path);
     let temp_root = std::env::temp_dir().join("git-wrapped-imports");
     // Safety: remove from DB always, and only delete files from disk if inside managed temp root

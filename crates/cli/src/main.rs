@@ -244,7 +244,10 @@ fn print_summary(report: &shared_models::WrappedReport) {
     println!("  Total commits:     {}", g.total_commits);
     println!("  Active days:       {}", g.active_days);
     println!("  Longest streak:    {} day(s)", a.longest_streak.length);
-    println!("  Lines changed:     +{} / -{} (net {})", g.total_additions, g.total_deletions, g.net_line_changes);
+    println!(
+        "  Lines changed:     +{} / -{} (net {})",
+        g.total_additions, g.total_deletions, g.net_line_changes
+    );
     if let Some(m) = &a.most_active_month {
         println!("  Most active month: {} ({} commits)", m.label, m.commits);
     }
@@ -259,6 +262,10 @@ fn print_summary(report: &shared_models::WrappedReport) {
         println!("  Top languages:     {}", langs.join(", "));
     }
     let unlocked = report.achievements.iter().filter(|x| x.unlocked).count();
-    println!("  Achievements:      {} / {} unlocked", unlocked, report.achievements.len());
+    println!(
+        "  Achievements:      {} / {} unlocked",
+        unlocked,
+        report.achievements.len()
+    );
     println!();
 }

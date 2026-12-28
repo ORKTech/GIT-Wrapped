@@ -138,7 +138,10 @@ where
         let oid = match oid_result {
             Ok(id) => id,
             Err(err) => {
-                warnings.push(format!("Skipped unreadable commit object: {}", err.message()));
+                warnings.push(format!(
+                    "Skipped unreadable commit object: {}",
+                    err.message()
+                ));
                 continue;
             }
         };
@@ -286,7 +289,10 @@ fn collect_tags(repo: &Repository) -> Vec<String> {
     tags
 }
 
-fn compute_commit_diff(repo: &Repository, commit: &git2::Commit<'_>) -> (u64, u64, Vec<FileChange>) {
+fn compute_commit_diff(
+    repo: &Repository,
+    commit: &git2::Commit<'_>,
+) -> (u64, u64, Vec<FileChange>) {
     let tree = match commit.tree() {
         Ok(t) => t,
         Err(_) => return (0, 0, Vec::new()),
@@ -406,7 +412,10 @@ fn delta_to_file_change(delta: &DiffDelta<'_>) -> FileChange {
         .path()
         .map(|p| p.to_string_lossy().replace('\\', "/"));
 
-    let path = new_path.clone().or_else(|| old_path.clone()).unwrap_or_default();
+    let path = new_path
+        .clone()
+        .or_else(|| old_path.clone())
+        .unwrap_or_default();
     let renamed_from = if status == FileChangeStatus::Renamed {
         old_path
     } else {
@@ -470,7 +479,8 @@ mod tests {
     fn extracts_empty_repo_gracefully() {
         let tmp = TempDir::new().unwrap();
         Repository::init(tmp.path()).unwrap();
-        let data = extract_repository_data(tmp.path(), &ExtractOptions::default(), |_, _| {}).unwrap();
+        let data =
+            extract_repository_data(tmp.path(), &ExtractOptions::default(), |_, _| {}).unwrap();
         assert!(data.is_empty);
         assert!(data.commits.is_empty());
         assert!(!data.warnings.is_empty());
@@ -480,10 +490,27 @@ mod tests {
     fn extracts_commits_and_diff_stats() {
         let tmp = TempDir::new().unwrap();
         let repo = Repository::init(tmp.path()).unwrap();
-        make_commit(&repo, "main.rs", "fn main() {}\n", "init", "Alice", "a@example.com", 1_767_225_600);
-        make_commit(&repo, "main.rs", "fn main() {\n    println!(\"hi\");\n}\n", "greet", "Alice", "a@example.com", 1_767_312_000);
+        make_commit(
+            &repo,
+            "main.rs",
+            "fn main() {}\n",
+            "init",
+            "Alice",
+            "a@example.com",
+            1_767_225_600,
+        );
+        make_commit(
+            &repo,
+            "main.rs",
+            "fn main() {\n    println!(\"hi\");\n}\n",
+            "greet",
+            "Alice",
+            "a@example.com",
+            1_767_312_000,
+        );
 
-        let data = extract_repository_data(tmp.path(), &ExtractOptions::default(), |_, _| {}).unwrap();
+        let data =
+            extract_repository_data(tmp.path(), &ExtractOptions::default(), |_, _| {}).unwrap();
         assert_eq!(data.commits.len(), 2);
         assert_eq!(data.commits[0].summary, "greet");
         assert_eq!(data.commits[0].additions, 3);
@@ -525,9 +552,11 @@ mod tests {
         let tree_id = index.write_tree().unwrap();
         let tree = repo.find_tree(tree_id).unwrap();
         let sig = Signature::new("Dev", "d@e.com", &Time::new(1_767_225_600, 0)).unwrap();
-        repo.commit(Some("HEAD"), &sig, &sig, "add binary", &tree, &[]).unwrap();
+        repo.commit(Some("HEAD"), &sig, &sig, "add binary", &tree, &[])
+            .unwrap();
 
-        let data = extract_repository_data(tmp.path(), &ExtractOptions::default(), |_, _| {}).unwrap();
+        let data =
+            extract_repository_data(tmp.path(), &ExtractOptions::default(), |_, _| {}).unwrap();
         assert_eq!(data.commits.len(), 1);
         assert_eq!(data.commits[0].additions, 0);
         assert!(data.commits[0].files.iter().any(|f| f.is_binary));
